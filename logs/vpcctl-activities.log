@@ -1,0 +1,163 @@
+[2025-11-12 14:55:44] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 14:55:44] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 14:55:58] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 14:55:59] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 14:57:51] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 14:57:51] ✅ Subnet 'private' added to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 14:58:06] Listing all VPCs and Subnets:
+[2025-11-12 14:58:06] VPC: vpc1 (CIDR: 10.0.0.0/16)
+[2025-11-12 14:58:06]   └─ Subnet: private (id: 14) (IP: )
+[2025-11-12 14:58:06]   └─ Subnet: public (id: 13) (IP: )
+[2025-11-12 15:01:23] Deleting VPC: vpc1
+[2025-11-12 15:01:23] Deleting namespace: vpc1-private (id: 14)
+[2025-11-12 15:01:23] Deleting namespace: vpc1-public (id: 13)
+[2025-11-12 15:01:23] Deleted bridge: vpc1-br0
+[2025-11-12 15:01:23] ✅ VPC 'vpc1' deleted successfully
+[2025-11-12 15:02:55] ❌ ERROR: VPC 'vpc1' already exists
+[2025-11-12 15:04:08] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:04:08] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:04:24] ❌ ERROR: VPC 'vpc1' already exists
+[2025-11-12 15:04:24] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:04:24] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:04:24] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:04:24] ✅ Subnet 'private' added to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:05:39] ❌ ERROR: VPC 'vpc1' does not exist
+[2025-11-12 15:08:07] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:08:07] ❌ ERROR: Failed to create bridge
+[2025-11-12 15:09:39] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:09:39] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:09:52] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:09:52] ❌ ERROR: Failed to add IP to namespace
+[2025-11-12 15:12:09] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:12:09] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:12:23] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:12:23] ❌ ERROR: Failed to create namespace
+[2025-11-12 15:12:37] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:12:37] ❌ ERROR: Failed to create namespace
+[2025-11-12 15:13:56] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:13:56] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:14:07] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:14:07] ❌ ERROR: Failed to create namespace
+[2025-11-12 15:17:33] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:17:33] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:17:33] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:17:33] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:17:33] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:17:33] ✅ Subnet 'private' added to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:23:28] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:23:28] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:23:28] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:23:29] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:23:29] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:23:29] ✅ Subnet 'private' added to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:27:36] Listing all VPCs and Subnets:
+[2025-11-12 15:27:36] VPC: vpc1 (CIDR: 10.0.0.0/16)
+[2025-11-12 15:27:36]   └─ Subnet: private (id: 14) (IP: )
+[2025-11-12 15:27:36]   └─ Subnet: public (id: 13) (IP: )
+[2025-11-12 15:29:14] Listing all VPCs and Subnets:
+[2025-11-12 15:29:14] VPC: vpc1 (CIDR: 10.0.0.0/16)
+[2025-11-12 15:29:14]   └─ Subnet: private (id: 14) (IP: )
+[2025-11-12 15:29:14]   └─ Subnet: public (id: 13) (IP: )
+[2025-11-12 15:29:14] ❌ ERROR: VPC '15:29:14]' does not exist
+[2025-11-12 15:31:07] Deleting VPC: vpc1
+[2025-11-12 15:31:07] Deleting namespace: vpc1-private (id: 14)
+[2025-11-12 15:31:07] Deleting namespace: vpc1-public (id: 13)
+[2025-11-12 15:31:07] Deleted bridge: vpc1-br0
+[2025-11-12 15:31:07] ✅ VPC 'vpc1' deleted successfully
+[2025-11-12 15:39:58] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:39:58] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:39:58] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:39:58] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:39:58] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:39:58] ✅ Subnet 'private' added to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:39:58] Creating VPC: vpc2 with CIDR: 172.16.0.0/16
+[2025-11-12 15:39:58] ✅ VPC 'vpc2' created with bridge 'vpc2-br0'
+[2025-11-12 15:39:58] Adding subnet 'public' to VPC 'vpc2' with CIDR 172.16.1.0/24
+[2025-11-12 15:39:58] ❌ ERROR: Failed to create veth pair
+[2025-11-12 15:40:49] Deleting VPC: vpc1
+[2025-11-12 15:40:49] Deleting namespace: vpc1-private (id: 14)
+[2025-11-12 15:40:49] Deleting namespace: vpc1-public (id: 13)
+[2025-11-12 15:40:50] Deleted bridge: vpc1-br0
+[2025-11-12 15:40:50] ✅ VPC 'vpc1' deleted successfully
+[2025-11-12 15:40:50] Deleting VPC: vpc2
+[2025-11-12 15:40:50] Deleting namespace: vpc2-public
+[2025-11-12 15:40:50] Deleted bridge: vpc2-br0
+[2025-11-12 15:40:50] ✅ VPC 'vpc2' deleted successfully
+[2025-11-12 15:41:12] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:41:12] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:41:12] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:41:12] ❌ ERROR: Failed to create veth pair
+[2025-11-12 15:41:58] ❌ ERROR: VPC 'vpc2' does not exist
+[2025-11-12 15:44:53] Deleting VPC: vpc1
+[2025-11-12 15:44:53] Deleting namespace: vpc1-public
+[2025-11-12 15:44:53] Deleted bridge: vpc1-br0
+[2025-11-12 15:44:53] ✅ VPC 'vpc1' deleted successfully
+[2025-11-12 15:45:39] Creating VPC: vpc2 with CIDR: 172.16.0.0/16
+[2025-11-12 15:45:39] ✅ VPC 'vpc2' created with bridge 'vpc2-br0'
+[2025-11-12 15:45:39] Adding subnet 'public' to VPC 'vpc2' with CIDR 172.16.1.0/24
+[2025-11-12 15:45:40] ✅ Subnet 'public' added to VPC 'vpc2' with CIDR 172.16.1.0/24
+[2025-11-12 15:46:21] Deleting VPC: vpc2
+[2025-11-12 15:46:21] Deleting namespace: vpc2-public (id: 13)
+[2025-11-12 15:46:21] Deleted bridge: vpc2-br0
+[2025-11-12 15:46:21] ✅ VPC 'vpc2' deleted successfully
+[2025-11-12 15:47:38] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:47:38] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:47:38] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:47:38] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:47:38] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:47:39] ❌ ERROR: Failed to create veth pair
+[2025-11-12 15:48:36] Deleting VPC: vpc1
+[2025-11-12 15:48:36] Deleting namespace: vpc1-private
+[2025-11-12 15:48:36] Deleting namespace: vpc1-public (id: 14)
+[2025-11-12 15:48:36] Deleted bridge: vpc1-br0
+[2025-11-12 15:48:36] ✅ VPC 'vpc1' deleted successfully
+[2025-11-12 15:49:34] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:49:34] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:49:34] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:49:34] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:49:34] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:49:34] ❌ ERROR: Failed to create veth pair
+[2025-11-12 15:50:25] Deleting VPC: vpc1
+[2025-11-12 15:50:25] Deleting namespace: vpc1-private
+[2025-11-12 15:50:25] Deleting namespace: vpc1-public (id: 14)
+[2025-11-12 15:50:25] Deleted bridge: vpc1-br0
+[2025-11-12 15:50:25] ✅ VPC 'vpc1' deleted successfully
+[2025-11-12 15:51:06] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:51:06] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:51:06] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:51:06] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:51:06] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:51:06] ✅ Subnet 'private' added to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:51:47] Deleting VPC: vpc1
+[2025-11-12 15:51:47] Deleting namespace: vpc1-private (id: 15)
+[2025-11-12 15:51:47] Deleting namespace: vpc1-public (id: 14)
+[2025-11-12 15:51:47] Deleted bridge: vpc1-br0
+[2025-11-12 15:51:47] ✅ VPC 'vpc1' deleted successfully
+[2025-11-12 15:52:49] Creating VPC: vpc1 with CIDR: 10.0.0.0/16
+[2025-11-12 15:52:49] ✅ VPC 'vpc1' created with bridge 'vpc1-br0'
+[2025-11-12 15:52:49] Adding subnet 'public' to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:52:50] ✅ Subnet 'public' added to VPC 'vpc1' with CIDR 10.0.1.0/24
+[2025-11-12 15:52:50] Adding subnet 'private' to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:52:50] ✅ Subnet 'private' added to VPC 'vpc1' with CIDR 10.0.2.0/24
+[2025-11-12 15:52:50] Creating VPC: vpc2 with CIDR: 172.16.0.0/16
+[2025-11-12 15:52:50] ✅ VPC 'vpc2' created with bridge 'vpc2-br0'
+[2025-11-12 15:52:50] Adding subnet 'subnet1' to VPC 'vpc2' with CIDR 172.16.1.0/24
+[2025-11-12 15:52:50] ✅ Subnet 'subnet1' added to VPC 'vpc2' with CIDR 172.16.1.0/24
+[2025-11-12 15:52:50] Enabling NAT for VPC 'vpc1' on interface 'eth0'
+[2025-11-12 15:52:50] ✅ NAT enabled for VPC 'vpc1'
+[2025-11-12 15:52:50] Enabling NAT for VPC 'vpc2' on interface 'eth0'
+[2025-11-12 15:52:50] ✅ NAT enabled for VPC 'vpc2'
+[2025-11-12 15:52:52] Listing all VPCs and Subnets:
+[2025-11-12 15:52:52] VPC: vpc1 (CIDR: 10.0.0.0/16)
+[2025-11-12 15:52:52]   └─ Subnet: private (id: 15) (IP: )
+[2025-11-12 15:52:52]   └─ Subnet: public (id: 14) (IP: )
+[2025-11-12 15:52:52] VPC: vpc2 (CIDR: 172.16.0.0/16)
+[2025-11-12 15:52:52]   └─ Subnet: subnet1 (id: 16) (IP: )
+[2025-11-12 15:52:52]   └─ Subnet: public (id: 13) (IP: )
+[2025-11-12 15:53:15] Listing all VPCs and Subnets:
+[2025-11-12 15:53:15] VPC: vpc1 (CIDR: 10.0.0.0/16)
+[2025-11-12 15:53:15]   └─ Subnet: private (id: 15) (IP: )
+[2025-11-12 15:53:15]   └─ Subnet: public (id: 14) (IP: )
+[2025-11-12 15:53:15] VPC: vpc2 (CIDR: 172.16.0.0/16)
+[2025-11-12 15:53:15]   └─ Subnet: subnet1 (id: 16) (IP: )
+[2025-11-12 15:53:15]   └─ Subnet: public (id: 13) (IP: )

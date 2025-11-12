@@ -1,0 +1,23 @@
+=== VPC CONNECTIVITY TESTS ===
+Timestamp: Wed Nov 12 03:27:36 PM WAT 2025
+
+Test 1: Ping between subnets
+PING 10.0.2.1 (10.0.2.1) 56(84) bytes of data.
+64 bytes from 10.0.2.1: icmp_seq=1 ttl=64 time=0.036 ms
+
+--- 10.0.2.1 ping statistics ---
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 0.036/0.036/0.036/0.000 ms
+✅ PASS
+
+Test 2: Public subnet can reach private web server
+✅ PASS
+
+Test 3: Private subnet can reach public web server
+✅ PASS
+
+=== VPC DETAILS ===
+[2025-11-12 15:27:36] Listing all VPCs and Subnets:
+[2025-11-12 15:27:36] VPC: vpc1 (CIDR: 10.0.0.0/16)
+[2025-11-12 15:27:36]   └─ Subnet: private (id: 14) (IP: )
+[2025-11-12 15:27:36]   └─ Subnet: public (id: 13) (IP: )

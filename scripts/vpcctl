@@ -1,0 +1,257 @@
+#!/bin/bash
+
+set -e
+
+VPC_DIR="/tmp/vpcctl"
+LOG_FILE="$VPC_DIR/vpcctl.log"
+VPC_METADATA="$VPC_DIR/vpcs.txt"
+
+# Ensure directories exist
+mkdir -p "$VPC_DIR"
+touch "$VPC_METADATA"
+
+log() {
+    echo "[$(date +'%Y-%m-%d %H:%M:%S')] $1" | tee -a "$LOG_FILE"
+}
+
+error() {
+    echo "[$(date +'%Y-%m-%d %H:%M:%S')] ❌ ERROR: $1" | tee -a "$LOG_FILE"
+    exit 1
+}
+
+success() {
+    echo "[$(date +'%Y-%m-%d %H:%M:%S')] ✅ $1" | tee -a "$LOG_FILE"
+}
+
+# --------------------------------------------------------------------
+# Function: Create VPC
+# --------------------------------------------------------------------
+create_vpc() {
+    local vpc_name=$1
+    local cidr=$2
+    
+    if [[ -z "$vpc_name" ]] || [[ -z "$cidr" ]]; then
+        error "Usage: vpcctl create <vpc-name> <cidr>"
+    fi
+    
+    if grep -q "^${vpc_name}:" "$VPC_METADATA" 2>/dev/null; then
+        error "VPC '$vpc_name' already exists"
+    fi
+    
+    log "Creating VPC: $vpc_name with CIDR: $cidr"
+    
+    # Create bridge
+    sudo ip link add "${vpc_name}-br0" type bridge 2>/dev/null || error "Failed to create bridge"
+    
+    # Extract gateway IP (e.g., 10.0.0.1 from 10.0.0.0/16)
+    local network="${cidr%/*}"
+    local prefix="${cidr#*/}"
+    local gateway_ip="${network%.*}.1"
+    
+    sudo ip addr add "${gateway_ip}/${prefix}" dev "${vpc_name}-br0"
+    sudo ip link set "${vpc_name}-br0" up
+    
+    # Enable forwarding and bridge filtering
+    sudo sysctl -w net.ipv4.ip_forward=1 > /dev/null 2>&1
+    sudo sysctl -w net.bridge.bridge-nf-call-iptables=1 > /dev/null 2>&1
+    sudo sysctl -w net.bridge.bridge-nf-call-arptables=1 > /dev/null 2>&1
+    
+    # Optimize bridge behavior
+    sudo ip link set "${vpc_name}-br0" type bridge forward_delay 0 stp_state 0 2>/dev/null || true
+    
+    echo "${vpc_name}:${cidr}" >> "$VPC_METADATA"
+    success "VPC '$vpc_name' created with bridge '${vpc_name}-br0'"
+}
+
+# --------------------------------------------------------------------
+# Function: Add Subnet
+# --------------------------------------------------------------------
+add_subnet() {
+    local vpc=$1
+    local subnet_name=$2
+    local cidr=$3
+    
+    if [[ -z "$vpc" ]] || [[ -z "$subnet_name" ]] || [[ -z "$cidr" ]]; then
+        error "Usage: vpcctl add-subnet <vpc-name> <subnet-name> <cidr>"
+    fi
+    
+    # Check if VPC exists
+    if ! grep -q "^${vpc}:" "$VPC_METADATA" 2>/dev/null; then
+        error "VPC '$vpc' does not exist"
+    fi
+    
+    local ns_name="${vpc}-${subnet_name}"
+    
+    # Check if namespace already exists
+    if sudo ip netns list | grep -q "^${ns_name}$"; then
+        error "Subnet '$subnet_name' already exists in VPC '$vpc'"
+    fi
+    
+    log "Adding subnet '$subnet_name' to VPC '$vpc' with CIDR $cidr"
+    
+    # Create namespace
+    sudo ip netns add "$ns_name" 2>/dev/null || error "Failed to create namespace"
+    
+    # Create veth pair with SHORT unique names (Linux limit is 15 chars)
+    local rand=$RANDOM
+    local veth_host="veth${rand}"
+    local veth_ns="veth${rand}n"
+    
+    sudo ip link add "$veth_host" type veth peer name "$veth_ns" 2>/dev/null || error "Failed to create veth pair"
+    
+    # Move one end to namespace
+    sudo ip link set "$veth_ns" netns "$ns_name" 2>/dev/null || error "Failed to move veth to namespace"
+    
+    # Connect host end to bridge
+    sudo ip link set "$veth_host" master "${vpc}-br0" 2>/dev/null || error "Failed to connect veth to bridge"
+    sudo ip link set "$veth_host" up
+    
+    # Configure IP in namespace
+    local base_ip=$(echo "$cidr" | cut -d'/' -f1)
+    local prefix=$(echo "$cidr" | cut -d'/' -f2)
+    local host_ip="${base_ip%.*}.1"
+    
+    sudo ip netns exec "$ns_name" ip addr add "${host_ip}/${prefix}" dev "$veth_ns" 2>/dev/null || error "Failed to add IP to namespace"
+    sudo ip netns exec "$ns_name" ip link set "$veth_ns" up
+    sudo ip netns exec "$ns_name" ip link set lo up 2>/dev/null
+    
+    # Add default route
+    local network="${cidr%/*}"
+    local gateway="${network%.*}.1"
+    sudo ip netns exec "$ns_name" ip route add default via "$gateway" dev "$veth_ns" 2>/dev/null || true
+
+    # --- ENHANCED NETWORKING FOR VPC INTERNAL COMMUNICATION ---
+    
+    # Enable bridge filtering and IP forwarding
+    sudo sysctl -w net.bridge.bridge-nf-call-iptables=1 > /dev/null 2>&1
+    sudo sysctl -w net.ipv4.ip_forward=1 > /dev/null 2>&1
+    
+    # Allow all traffic within the same VPC bridge
+    sudo iptables -I FORWARD -m physdev --physdev-in "${vpc}-br0" --physdev-out "${vpc}-br0" -j ACCEPT 2>/dev/null || true
+    
+    # --- STRICT ISOLATION FOR PRIVATE SUBNETS ONLY ---
+    if [[ "$subnet_name" == *"private"* ]]; then
+        log "Applying strict isolation rules for private subnet"
+
+        # Drop any traffic from HOST to private subnet (but allow bridge-forwarded traffic)
+        sudo iptables -I FORWARD -d "$cidr" -m physdev ! --physdev-is-bridged -j DROP 2>/dev/null || true
+        sudo iptables -I OUTPUT -d "$cidr" -j DROP 2>/dev/null || true
+        sudo iptables -I INPUT -s "$cidr" -j DROP 2>/dev/null || true
+
+        # Allow established/related traffic for return packets
+        sudo iptables -I FORWARD -m state --state ESTABLISHED,RELATED -j ACCEPT 2>/dev/null || true
+
+        # Disable hairpin mode to prevent namespace-to-namespace via host
+        sudo ip link set "${vpc}-br0" type bridge hairpin off 2>/dev/null || true
+
+        log "🔒 Private subnet isolated from host (internal VPC traffic allowed)"
+    else
+        # For public subnets, allow communication with host
+        sudo iptables -I FORWARD -s "$cidr" -j ACCEPT 2>/dev/null || true
+        sudo iptables -I FORWARD -d "$cidr" -j ACCEPT 2>/dev/null || true
+        log "🌐 Public subnet allows host communication"
+    fi
+    
+    success "Subnet '$subnet_name' added to VPC '$vpc' with CIDR $cidr"
+}
+
+# --------------------------------------------------------------------
+# Function: List VPCs and Subnets
+# --------------------------------------------------------------------
+list_vpcs() {
+    log "Listing all VPCs and Subnets:"
+    
+    if [[ ! -s "$VPC_METADATA" ]]; then
+        log "No VPCs found"
+        return
+    fi
+    
+    while IFS=':' read -r vpc_name vpc_cidr; do
+        log "VPC: $vpc_name (CIDR: $vpc_cidr)"
+        sudo ip netns list | grep "^${vpc_name}-" | while read ns; do
+            local subnet_name="${ns#${vpc_name}-}"
+            local ip_info=$(sudo ip netns exec "$ns" ip addr show 2>/dev/null | grep "inet " | grep -v loopback | awk '{print $2}' || echo "N/A")
+            log "  └─ Subnet: $subnet_name (IP: $ip_info)"
+        done
+    done < "$VPC_METADATA"
+}
+
+# --------------------------------------------------------------------
+# Function: Delete VPC
+# --------------------------------------------------------------------
+delete_vpc() {
+    local vpc_name=$1
+    if [[ -z "$vpc_name" ]]; then
+        error "Usage: vpcctl delete <vpc-name>"
+    fi
+    
+    if ! grep -q "^${vpc_name}:" "$VPC_METADATA" 2>/dev/null; then
+        error "VPC '$vpc_name' does not exist"
+    fi
+    
+    log "Deleting VPC: $vpc_name"
+    
+    sudo ip netns list | grep "^${vpc_name}-" | while read ns; do
+        log "Deleting namespace: $ns"
+        sudo ip netns delete "$ns" 2>/dev/null || true
+    done
+    
+    if sudo ip link show "${vpc_name}-br0" &>/dev/null; then
+        sudo ip link set "${vpc_name}-br0" down 2>/dev/null || true
+        sudo ip link delete "${vpc_name}-br0" 2>/dev/null || true
+        log "Deleted bridge: ${vpc_name}-br0"
+    fi
+    
+    grep -v "^${vpc_name}:" "$VPC_METADATA" > "${VPC_METADATA}.tmp" && mv "${VPC_METADATA}.tmp" "$VPC_METADATA"
+    success "VPC '$vpc_name' deleted successfully"
+}
+
+# --------------------------------------------------------------------
+# Function: Enable NAT for public subnet
+# --------------------------------------------------------------------
+enable_nat() {
+    local vpc=$1
+    local interface=${2:-eth0}
+    if [[ -z "$vpc" ]]; then
+        error "Usage: vpcctl enable-nat <vpc-name> [interface]"
+    fi
+    
+    log "Enabling NAT for VPC '$vpc' on interface '$interface'"
+    sudo sysctl -w net.ipv4.ip_forward=1 > /dev/null 2>&1
+    sudo iptables -t nat -A POSTROUTING -o "$interface" -j MASQUERADE 2>/dev/null || true
+    success "NAT enabled for VPC '$vpc'"
+}
+
+# --------------------------------------------------------------------
+# Help
+# --------------------------------------------------------------------
+show_help() {
+    cat << EOF
+VPCCTL - Virtual Private Cloud CLI
+
+Usage: vpcctl <command> [options]
+
+Commands:
+  create <name> <cidr>              Create a new VPC (e.g., vpc1 10.0.0.0/16)
+  add-subnet <vpc> <name> <cidr>    Add subnet to VPC (e.g., vpc1 public 10.0.1.0/24)
+  delete <vpc-name>                 Delete a VPC and all its subnets
+  enable-nat <vpc> [iface]          Enable NAT for VPC (default: eth0)
+  list                              List all VPCs and subnets
+  help                              Show this help message
+
+Logs are stored in: $LOG_FILE
+EOF
+}
+
+# --------------------------------------------------------------------
+# Main
+# --------------------------------------------------------------------
+case "$1" in
+    create)       create_vpc "$2" "$3" ;;
+    add-subnet)   add_subnet "$2" "$3" "$4" ;;
+    delete)       delete_vpc "$2" ;;
+    list)         list_vpcs ;;
+    enable-nat)   enable_nat "$2" "$3" ;;
+    help|--help|-h) show_help ;;
+    *) echo "Unknown command: $1"; show_help; exit 1 ;;
+esac

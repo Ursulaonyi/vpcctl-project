@@ -1,0 +1,29 @@
+=== ACCEPTANCE CRITERIA TESTS ===
+Timestamp: Wed Nov 12 05:39:23 PM WAT 2025
+
+✅ TEST 1: Create a VPC
+   VPC1 bridge created
+   VPC2 bridge created
+
+✅ TEST 2: Add Subnets with correct CIDR
+   VPC1 Public: 10.0.1.1
+   VPC1 Private: 10.0.2.1
+
+✅ TEST 3: Subnets communicate within same VPC
+   Public → Private: SUCCESS
+
+✅ TEST 4: Deploy App in Public Subnet
+   Public server reachable
+
+✅ TEST 5: Deploy App in Private Subnet
+   Private server reachable from same subnet
+   Private server isolation:
+   PASS - Isolated from host
+
+✅ TEST 6: Multiple VPCs - Isolation by default
+   PASS - VPCs isolated
+
+✅ TEST 7: NAT Gateway
+   IP forwarding enabled
+
+=== ALL CORE TESTS COMPLETE ===
